@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Paradox of James | v5.0</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@200;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --deep-red: #4a0404;
+            --glass: rgba(255, 255, 255, 0.05);
+            --mahogany: #120505;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--mahogany);
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+
+        /* --- THE STAGES --- */
+        .stage {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%; max-width: 500px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            padding: 40px;
+            border-radius: 25px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            text-align: center;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.9);
+            display: none;
+            opacity: 0;
+            z-index: 10;
+        }
+
+        .active-stage { display: block; opacity: 1; }
+
+        h1, h2 { font-family: 'Cinzel', serif; color: var(--gold); letter-spacing: 3px; }
+
+        input {
+            background: transparent; border: none;
+            border-bottom: 2px solid var(--gold);
+            color: white; padding: 15px; margin: 15px 0;
+            width: 80%; outline: none; font-size: 1.1rem; text-align: center;
+        }
+
+        .btn {
+            background: var(--gold); color: black;
+            border: none; padding: 15px 40px; font-weight: bold;
+            cursor: pointer; border-radius: 5px; margin: 10px;
+            text-transform: uppercase; letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        #no-btn {
+            position: absolute; background: transparent;
+            border: 1px solid white; color: white;
+        }
+
+        /* --- THE FINAL MESSAGE --- */
+        .message-box {
+            max-height: 400px; overflow-y: auto; text-align: left;
+            padding: 20px; line-height: 1.8; font-weight: 300;
+            scrollbar-width: thin; scrollbar-color: var(--gold) transparent;
+        }
+
+        .emoji-float {
+            position: absolute; pointer-events: none;
+            z-index: 5; font-size: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="warp-drive"></canvas>
+
+<!-- STAGE 1: SYSTEM IDENTITY -->
+<div id="stage1" class="stage active-stage">
+    <h2>Vault of The King</h2>
+    <p style="font-size: 0.7rem; color: var(--gold);">SECURE ENTRY REQUIRED</p>
+    <input type="text" id="name" placeholder="His Real Full Name">
+    <input type="number" id="age" placeholder="His Age">
+    <input type="text" id="bday" placeholder="Birthday (e.g. 12 May)">
+    <br>
+    <button class="btn" onclick="checkIdentity()">UNLOCK</button>
+</div>
+
+<!-- STAGE 2: THE MIND GAME -->
+<div id="stage2" class="stage">
+    <h2>MIND CHALLENGE</h2>
+    <p>I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?</p>
+    <input type="text" id="riddle" placeholder="Your Answer">
+    <p style="font-size: 0.7rem;">Hint: It takes you anywhere, just like our dreams.</p>
+    <button class="btn" onclick="checkRiddle()">SOLVE</button>
+</div>
+
+<!-- STAGE 3: THE ULTIMATUM -->
+<div id="stage3" class="stage">
+    <h2>THE FINAL CHOICE</h2>
+    <p>Do you accept <span style="color:var(--gold)">James Junior</span> as your soulmate, best friend, and rock for the next 35+ years?</p>
+    <div style="margin-top: 60px; height: 100px;">
+        <button class="btn" onclick="revealAll()">YES</button>
+        <button class="btn" id="no-btn" onmouseover="dodge()">NO</button>
+    </div>
+</div>
+
+<!-- STAGE 4: THE REVEAL -->
+<div id="stage4" class="stage" style="max-width: 600px;">
+    <h2>TO THE LOVE OF MY LIFE</h2>
+    <div class="message-box">
+        <p>•🛐🥺....🪐☁︎☁︎☁︎☁︎☁︎<br>•🧸🤎😭</p>
+        <p>I don't even know where to start😔❤ There's so much I could say about you🥺❤💐 there's so many great things about you that I love so much❤🦋. You don't even understand the amount of love I have for you 🥰🥺!</p>
+        <p>We've been through the good times and the bad times, but you've always chosen to stay with me through it all 🥺🥺! I don't know how God gave me such a perfect girlfriend 🫀. People say there isn't a perfect person in this world, but I know that's not true because I found <b>YOU</b>.</p>
+        <p>I wish for the both of us to stay together till we grow old in one another's arms❤🌍 & for us to have a million babies that will look just like you. I wish the years we've been dating could go up to 35 years in marriage❤💍🏆🌍.</p>
+        <p>I will say though, I have loved you since the day I first laid eyes on you. You've shown me repeatedly that you will move heaven and earth for me. Thank you for being my best friend, my biggest supporter, my shoulder to cry on, and my rock. ❤️💍</p>
+        <p align="right" style="color:var(--gold)">— James Junior</p>
+    </div>
+</div>
+
+<script>
+    // --- 3D BACKGROUND ---
+    const canvas = document.getElementById('warp-drive');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    
+    function init() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = [];
+        for(let i=0; i<300; i++) stars.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, z:Math.random()*canvas.width});
+        animate();
+    }
+
+    function animate() {
+        ctx.fillStyle = "#0c0303";
+        ctx.fillRect(0,0,canvas.width, canvas.height);
+        stars.forEach(s => {
+            let x = (s.x - canvas.width/2) * (canvas.width/s.z) + canvas.width/2;
+            let y = (s.y - canvas.height/2) * (canvas.width/s.z) + canvas.height/2;
+            let sz = (1 - s.z/canvas.width) * 3;
+            ctx.fillStyle = `rgba(212, 175, 55, ${1 - s.z/canvas.width})`;
+            ctx.beginPath(); ctx.arc(x,y,sz,0,Math.PI*2); ctx.fill();
+            s.z -= 2; if(s.z <= 0) s.z = canvas.width;
+        });
+        requestAnimationFrame(animate);
+    }
+
+    // --- GAMEPLAY OVERRIDE ---
+    function checkIdentity() {
+        const n = document.getElementById('name').value.toLowerCase();
+        const a = document.getElementById('age').value;
+        const b = document.getElementById('bday').value.toLowerCase();
+        if(n.includes("james junior") && a == "19" && b.includes("12 may")) {
+            advance(1, 2);
+        } else { alert("ACCESS DENIED: Credentials mismatch."); }
+    }
+
+    function checkRiddle() {
+        const r = document.getElementById('riddle').value.toLowerCase();
+        if(r.includes("map")) { advance(2, 3); } else { alert("Try again, babe..."); }
+    }
+
+    function advance(cur, next) {
+        gsap.to(`#stage${cur}`, {opacity: 0, duration: 0.5, onComplete: () => {
+            document.getElementById(`stage${cur}`).classList.remove('active-stage');
+            document.getElementById(`stage${next}`).classList.add('active-stage');
+            gsap.fromTo(`#stage${next}`, {opacity:0, scale:0.8}, {opacity:1, scale:1, duration:0.5});
+        }});
+    }
+
+    // --- RUNAWAY LOGIC ---
+    function dodge() {
+        const btn = document.getElementById('no-btn');
+        const x = Math.random() * (window.innerWidth - 150);
+        const y = Math.random() * (window.innerHeight - 150);
+        gsap.to(btn, {left: x, top: y, duration: 0.1, position: 'fixed'});
+    }
+
+    // --- THE RAIN OF EMOJIS ---
+    function revealAll() {
+        advance(3, 4);
+        const emojis = ['🛐','🥺','🪐','☁︎','🧸','🤎','😭','❤','💐','🦋','🥰','🫀','😩','🌍','💍','🏆','😻'];
+        setInterval(() => {
+            const e = document.createElement('div');
+            e.className = 'emoji-float';
+            e.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+            e.style.left = Math.random()*100 + "vw";
+            e.style.top = "105vh";
+            document.body.appendChild(e);
+            gsap.to(e, {
+                y: -window.innerHeight - 200,
+                x: `random(-100, 100)`,
+                rotation: `random(-360, 360)`,
+                duration: 4 + Math.random()*4,
+                ease: "none",
+                onComplete: () => e.remove()
+            });
+        }, 150);
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
